@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>BIR Receipt &amp; SC/PWD Discount Engine · Open MSME</title>
+<meta name="description" content="A free, single-binary point-of-bill tool for Philippine food businesses: the senior citizen and PWD discount taken in the legally correct order (VAT out first, then 20%), fair splitting of shared dishes, service charge, sequential invoice numbering from your registered range, and a daily sales book.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> SC/PWD Discount &amp; Invoice <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Food &amp; beverage · Philippines</p>
+    <h1>BIR receipt and senior citizen / PWD discount engine</h1>
+    <p class="lede">A senior citizen's or PWD's meal is VAT-exempt and carries a 20% discount — and the order you apply them in changes the answer. This tool works the bill through in the right order, splits a shared table fairly, adds the service charge, numbers the invoice from your registered range without gaps or reuse, and closes the day with a sales book.</p>
+    <div class="who">
+      <span class="pill">Cafes, carinderias, restaurants, caterers</span>
+      <span class="pill reg">RA 9994 · RA 10754 · NIRC VAT (RA 9337) · RA 11976</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>The computation owners get wrong</h2>
+    <p>For a VAT-registered restaurant the menu price includes 12% VAT. A sale to a senior citizen or a person with disability is <strong>exempt from VAT</strong>, and the <strong>20% discount</strong> is taken on the price <strong>without the VAT</strong>. So the VAT comes out first, and the discount is taken on what is left:</p>
+<pre>Senior orders a ₱112.00 meal at a VAT-registered restaurant
+
+  Menu price (VAT included)              ₱112.00
+  Less VAT  112.00 − 112.00 ÷ 1.12        −₱12.00   VAT-exempt sale
+  VAT-exempt price                        ₱100.00
+  Less 20% senior discount                −₱20.00
+  Amount due                               ₱80.00</pre>
+    <p>The common mistakes, which the tool shows beside every bill so the difference is visible:</p>
+    <ul>
+      <li><strong>20% off the menu price, VAT left in</strong> — ₱89.60. The senior is overcharged ₱9.60.</li>
+      <li><strong>VAT taken as 12% of the menu price</strong> (₱13.44) instead of 12/112 of it (₱12.00) — ₱78.85. The business gives away ₱1.15 it did not owe.</li>
+      <li><strong>VAT removed, discount forgotten</strong> — ₱100.00.</li>
+    </ul>
+    <p>A <strong>non-VAT</strong> seller has no VAT to remove: the 20% is taken on the menu price. Switch the tool to non-VAT under Settings and it does exactly that.</p>
+
+    <h2>A shared table, worked through</h2>
+    <p>Four people share a ₱560 lechon kawali platter and a ₱560 pancit bilao. One of them is a senior. Only the senior's part is VAT-exempt and discounted:</p>
+<pre>Shared items ₱1,120.00 split equally over 4 diners        ₱280.00 each
+
+Regular part ₱840.00 at menu price
+  VATable sales  840.00 ÷ 1.12                              ₱750.00
+  VAT 12%                                                    ₱90.00
+
+Diner 2 (senior citizen) share                             ₱280.00
+  less VAT (VAT-exempt)                                     −₱30.00
+  VAT-exempt sales                                          ₱250.00
+  less 20% discount                                         −₱50.00
+  pays                                                      ₱200.00
+
+Amount due                         840.00 + 200.00 =     ₱1,040.00</pre>
+    <p>A dish ordered by one diner for themselves can be assigned to them, so a senior's own coffee is discounted in full and a regular's own beer is not discounted at all. An item a senior buys that is not for their own consumption — a take-home box for someone else — can be marked as such and is charged in full.</p>
+    <p>Every amount is held in whole centavos and every step rounds half-up to the centavo, once. The parts always add back exactly: VATable sales + VAT + VAT-exempt sales + VAT exempted = the total at menu price, on every bill.</p>
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Point-of-bill computation</h3><p>Diners (regular, senior, PWD), items, shared or assigned. VAT split, SC/PWD VAT exemption and discount, service charge, amount due — with every step written out in words.</p></div>
+      <div class="feat"><h3>Invoice with the right fields</h3><p>Seller's registered name, TIN with branch code, address, VAT or non-VAT status, serial number, date, items, VATable / VAT-exempt / zero-rated sales, VAT, discounts, and each senior's or PWD's name, ID number and a signature line.</p></div>
+      <div class="feat"><h3>Sequential numbering</h3><p>Numbers come from the range you are registered to use, in order. A void keeps its number. A new range that would reissue a used number is refused. You are warned when 50 or fewer numbers are left.</p></div>
+      <div class="feat"><h3>Daily sales book</h3><p>Per day: serial range, invoices issued and voided, VATable sales, VAT, VAT-exempt sales, senior and PWD discounts separately, service charge and amount due. Downloads as CSV.</p></div>
+      <div class="feat"><h3>Your rates, not ours</h3><p>VAT rate, discount rate, service charge rate and base, VAT on service charge, VAT or non-VAT — all editable. Issued invoices keep the rates they were computed with.</p></div>
+      <div class="feat"><h3>Stays on your machine</h3><p>One JSON file, written atomically with owner-only permissions. No account, no telemetry, no outbound network call of any kind.</p></div>
+    </div>
+
+    <h2>The rules it implements</h2>
+    <table class="breakdown">
+      <tr><th>Rule</th><th>Instrument</th><th>In the tool</th></tr>
+      <tr><td>20% discount and VAT exemption on a senior citizen's food in restaurants, for their exclusive use</td><td>Expanded Senior Citizens Act of 2010 (Republic Act No. 9994)</td><td>Senior diner: VAT out, then discount on the VAT-exclusive price</td></tr>
+      <tr><td>20% discount for persons with disability</td><td>Magna Carta for Disabled Persons (RA 7277) as amended by RA 9442</td><td>PWD diner: discount, tallied separately from senior</td></tr>
+      <tr><td>VAT exemption extended to PWD purchases</td><td>Republic Act No. 10754 (2016)</td><td>PWD diner: same VAT-out-first order as a senior</td></tr>
+      <tr><td>12% VAT on sale of goods and services</td><td>National Internal Revenue Code, as amended by RA 9337</td><td>Default VAT rate 12%, editable</td></tr>
+      <tr><td>Sales invoice as the primary document for sales of goods and services (official receipt no longer the primary document)</td><td>Ease of Paying Taxes Act (Republic Act No. 11976)</td><td>The document is a "Sales Invoice"; no separate OR</td></tr>
+    </table>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/bir-receipt-sc-pwd-discount-engine
+cd bir-receipt-sc-pwd-discount-engine
+go build -o bir-receipt-sc-pwd-discount-engine .
+./bir-receipt-sc-pwd-discount-engine
+
+# choose a different port or data file
+./bir-receipt-sc-pwd-discount-engine -addr 127.0.0.1:8137 -data ~/invoices.json
+
+# run the tests
+go test ./...</pre>
+    <p>Open <code>http://127.0.0.1:8080/</code>. It binds to loopback, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <ol class="steps">
+      <li>Under <strong>Settings</strong>, enter the business's registered name, TIN with branch code and address, and whether you are VAT-registered.</li>
+      <li>Enter the serial number range you are registered to use — from your registered booklets or POS — and where the numbering is up to.</li>
+      <li>On <strong>New bill</strong>, add the diners and the items. The bill updates as you type. Issue the invoice and print it.</li>
+      <li>At closing, open the <strong>Daily sales book</strong> and download the day.</li>
+    </ol>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p><strong>This is not a BIR-accredited POS or computerised accounting system, and using it does not register anything.</strong> If you issue invoices from a machine, the system itself must be registered with the BIR; otherwise the invoice of record is the one on your registered booklet, and this tool is a computation aid and a register you keep alongside it. It does not implement the BIR's Electronic Invoicing System (EIS) and sends nothing to any government system.</p>
+      <p><strong>Shared dishes are split equally over everyone at the table.</strong> That is the common practice for group meals; how a particular shared order must be prorated is a question to check against current rules and guidance.</p>
+      <p><strong>Service charge treatment varies.</strong> Whether the charge is taken on sales before or after the SC/PWD discount, and whether VAT applies to it, are settings rather than assertions — check them with your accountant. The tool does not handle distribution of service charges to staff.</p>
+      <p><strong>Not handled:</strong> the choice between a promotional discount and the statutory one, the discount's deductibility as a business expense, zero-rated sales, percentage tax for non-VAT sellers, buyer-information thresholds, Z-readings and BIR returns. Rates and requirements change: every rate is editable and labelled "check current rules".</p>
+      <p>This is a planning and record-keeping aid, not legal or tax advice. Confirm with your Revenue District Office or your accountant.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a> · <a href="https://github.com/Sreenivas-Sadhu-Prabhakara/bir-receipt-sc-pwd-discount-engine">Source</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

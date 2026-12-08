@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>BIR Receipt &amp; SC/PWD Discount Engine · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> SC/PWD Discount &amp; Invoice <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your invoice book is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Food &amp; beverage · Philippines</p>
+    <h1>Senior citizen and PWD discount, done in the right order</h1>
+    <p class="lede">Take the VAT out of the senior's or PWD's share first, then 20% off what is left. Split a shared table fairly, add the service charge, number the invoice from your registered range, and close the day with a sales book.</p>
+    <div class="who">
+      <span class="pill">Cafes, carinderias, restaurants, caterers</span>
+      <span class="pill reg">RA 9994 · RA 10754 · NIRC VAT · RA 11976</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="setup-warn" id="setup-warn" hidden></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="bill" aria-pressed="true">New bill</button>
+    <button type="button" data-tab="invoices" aria-pressed="false">Invoices</button>
+    <button type="button" data-tab="book" aria-pressed="false">Daily sales book</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── new bill ───────── -->
+  <div class="cols calc panel" id="panel-bill">
+    <section class="card">
+      <h2>Who is at the table</h2>
+      <p class="hint">Shared dishes are split equally over everyone listed. Only a senior's or PWD's own part is VAT-exempt and discounted.</p>
+      <div id="diners"></div>
+      <div class="btnrow tight">
+        <button class="btn ghost" type="button" id="add-regular">+ Regular</button>
+        <button class="btn ghost" type="button" id="add-senior">+ Senior citizen</button>
+        <button class="btn ghost" type="button" id="add-pwd">+ PWD</button>
+      </div>
+
+      <h2 class="spaced">What they ordered</h2>
+      <p class="hint" id="price-hint">Menu prices, VAT included.</p>
+      <div id="lines"></div>
+      <div class="btnrow tight">
+        <button class="btn ghost" type="button" id="add-line">+ Item</button>
+      </div>
+
+      <details class="buyer">
+        <summary>Buyer's name, TIN and address <span class="hint">optional</span></summary>
+        <div class="field"><label for="buyer-name">Name</label><div class="inp"><input type="text" id="buyer-name" maxlength="120"></div></div>
+        <div class="row2">
+          <div class="field"><label for="buyer-tin">TIN</label><div class="inp"><input type="text" id="buyer-tin" maxlength="20" placeholder="123-456-789-000"></div></div>
+          <div class="field"><label for="buyer-address">Address</label><div class="inp"><input type="text" id="buyer-address" maxlength="200"></div></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card sticky" aria-live="polite">
+      <h2>The bill</h2>
+      <div id="result"><p class="empty">Add an item to see the bill.</p></div>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="issue" disabled>Issue invoice</button>
+        <button class="btn ghost" type="button" id="clear">Clear</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───────── invoices ───────── -->
+  <section class="card panel" id="panel-invoices" hidden>
+    <h2>Invoices issued</h2>
+    <div class="row2 narrow">
+      <div class="field"><label for="inv-day">Day</label><div class="inp"><input type="date" id="inv-day"></div></div>
+      <div class="field btnfield"><a class="btn ghost" href="api/invoices.csv">Download every invoice (CSV)</a></div>
+    </div>
+    <div class="tablewrap"><table class="breakdown list" id="inv-table">
+      <thead><tr><th>Serial</th><th>Time</th><th>Diners</th><th>SC/PWD</th><th class="num">Amount due</th><th>Status</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="empty" id="inv-empty" hidden>No invoices on this day.</p>
+    <p class="note">A void keeps its number. The invoice stays in the book marked void and stops counting toward sales; the next invoice still takes the next number. Keep the voided paper copy with its reason.</p>
+  </section>
+
+  <!-- ───────── invoice view (printable) ───────── -->
+  <section class="card panel" id="panel-view" hidden>
+    <div class="btnrow noprint top">
+      <button class="btn ghost" type="button" id="view-back">Back</button>
+      <button class="btn primary" type="button" id="view-print">Print</button>
+    </div>
+    <div id="invoice"></div>
+  </section>
+
+  <!-- ───────── sales book ───────── -->
+  <section class="card panel" id="panel-book" hidden>
+    <h2>Daily sales book</h2>
+    <div class="row3">
+      <div class="field"><label for="book-from">From</label><div class="inp"><input type="date" id="book-from"></div></div>
+      <div class="field"><label for="book-to">To</label><div class="inp"><input type="date" id="book-to"></div></div>
+      <div class="field btnfield"><a class="btn ghost" id="book-csv" href="api/salesbook.csv">Download (CSV)</a></div>
+    </div>
+    <div class="tablewrap"><table class="breakdown book" id="book-table">
+      <thead><tr>
+        <th>Day</th><th>Serials</th><th class="num">Issued</th><th class="num">Void</th>
+        <th class="num">VATable sales</th><th class="num">VAT</th><th class="num">VAT-exempt (SC/PWD)</th>
+        <th class="num">Non-VAT sales</th><th class="num">SC discount</th><th class="num">PWD discount</th>
+        <th class="num">Service charge</th><th class="num">Amount due</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="empty" id="book-empty" hidden>No invoices in this period.</p>
+    <p class="note">Void invoices are counted and their numbers sit inside the serial range, but none of their money is in the totals. "VAT-exempt (SC/PWD)" is the senior's and PWD's share net of VAT, before the discount; the discounts are shown separately so the two can be reconciled to your books.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>The business, as registered with the BIR</h2>
+    <form id="seller-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="s-name">Registered name</label><div class="inp"><input type="text" id="s-name" maxlength="160"></div></div>
+        <div class="field"><label for="s-trade">Trade name <span class="hint">optional</span></label><div class="inp"><input type="text" id="s-trade" maxlength="160"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="s-tin">TIN with branch code</label><div class="inp"><input type="text" id="s-tin" maxlength="20" placeholder="123-456-789-00000"></div></div>
+        <div class="field"><label for="s-address">Registered address</label><div class="inp"><input type="text" id="s-address" maxlength="240"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save business</button></div>
+    </form>
+
+    <h2 class="spaced">Rates <span class="hint">check current rules — every figure here is yours to change</span></h2>
+    <form id="params-form" autocomplete="off">
+      <div class="toggles">
+        <label for="p-vatreg"><input type="checkbox" id="p-vatreg"> VAT-registered (menu prices include VAT)</label>
+        <label for="p-scvat"><input type="checkbox" id="p-scvat"> Add VAT on the service charge</label>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="p-vat">VAT rate</label><div class="inp has-suf"><input type="text" id="p-vat" inputmode="decimal"><span class="suf">%</span></div></div>
+        <div class="field"><label for="p-disc">SC / PWD discount</label><div class="inp has-suf"><input type="text" id="p-disc" inputmode="decimal"><span class="suf">%</span></div></div>
+        <div class="field"><label for="p-sc">Service charge <span class="hint">0 if none</span></label><div class="inp has-suf"><input type="text" id="p-sc" inputmode="decimal"><span class="suf">%</span></div></div>
+      </div>
+      <div class="field">
+        <label for="p-scbase">Service charge is taken on</label>
+        <select id="p-scbase">
+          <option value="net-before-discount">Sales net of VAT, before the SC/PWD discount</option>
+          <option value="net-after-discount">Sales net of VAT, after the SC/PWD discount</option>
+        </select>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save rates</button><button class="btn ghost" type="button" id="p-defaults">Reset to defaults</button></div>
+    </form>
+
+    <h2 class="spaced">Serial number range you are registered to use</h2>
+    <p class="hint">Copy it from your registered invoice booklets or your registered POS. The tool issues the numbers in order, never skips or reuses one, and refuses a new range that would reissue a number already used.</p>
+    <form id="series-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="r-prefix">Prefix <span class="hint">optional</span></label><div class="inp"><input type="text" id="r-prefix" maxlength="12" placeholder="SI-"></div></div>
+        <div class="field"><label for="r-first">First number</label><div class="inp"><input type="number" id="r-first" min="1" step="1"></div></div>
+        <div class="field"><label for="r-last">Last number</label><div class="inp"><input type="number" id="r-last" min="1" step="1"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="r-next">Next number to issue <span class="hint">blank = the first</span></label><div class="inp"><input type="number" id="r-next" min="1" step="1"></div></div>
+        <div class="field"><label for="r-auth">Registration reference <span class="hint">your note, e.g. permit number</span></label><div class="inp"><input type="text" id="r-auth" maxlength="120"></div></div>
+      </div>
+      <p class="series-status" id="series-status"></p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save range</button></div>
+    </form>
+    <p class="note">Data file: <span id="data-file-full"></span>. Back it up by copying that one file.</p>
+  </section>
+
+  <p class="note">This is a computation and record-keeping aid. It is not a BIR-accredited POS or computerised accounting system, it files nothing and it connects to nothing. Confirm rates, invoice contents and your registration requirements with your Revenue District Office or your accountant.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Runs offline on this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

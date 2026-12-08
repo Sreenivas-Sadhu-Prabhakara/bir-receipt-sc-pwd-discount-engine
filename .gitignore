@@ -1,0 +1,15 @@
+# the built binary
+/bir-receipt-sc-pwd-discount-engine
+/bir-receipt-sc-pwd-discount-engine.exe
+
+# the invoice register — these are the business's sales, never commit them
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
